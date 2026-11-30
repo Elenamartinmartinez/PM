@@ -108,6 +108,7 @@ fun FormularioRegistro(modifier: Modifier = Modifier){
         Image(
             painter = painterResource(id = R.drawable.fd),
             contentDescription = null,
+            alpha = 0.4f,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop
         )
