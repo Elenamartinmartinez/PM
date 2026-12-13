@@ -1,33 +1,31 @@
 package com.example.listatareas
 
-import android.media.Image
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.content.MediaType.Companion.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -38,19 +36,19 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.Role.Companion.Image
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.listatareas.ui.theme.Mi_ProyectoTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,7 +74,8 @@ private fun PantallaTareas(){
     val tareas = remember {
         mutableStateListOf(
             Tarea(1,"Estudiar mucho Compose"),
-            Tarea(2,"Comprar el pan")
+            Tarea(2,"Comprar el pan"),
+            Tarea(3,"Entregar un paquete")
         )
     }
 
@@ -84,7 +83,7 @@ private fun PantallaTareas(){
 
     //Para el estado del diálogo
     var textoTarea by remember { mutableStateOf("") }
-    var siguienteId by remember { mutableIntStateOf(3) } //Poner una tarea más de las que tenemos, para no repetir números en las nuevas tareas
+    var siguienteId by remember { mutableIntStateOf(4) } //Poner una tarea más de las que tenemos, para no repetir números en las nuevas tareas
 
     //Obtenemos el contexto (la propia pantalla)
     val contexto = LocalContext.current
@@ -92,8 +91,12 @@ private fun PantallaTareas(){
     //Para borrar tarea
     var tareaABorrar by remember { mutableStateOf<Tarea?>(null) } //el signo '?' sirve para que algo se reconozca como un objeto Tarea o null
 
+    val snackbarHostState = remember { SnackbarHostState() } //NUEVO: guarda el estado del Snackbar
+    val scope = rememberCoroutineScope() //NUEVO: necesario para mostrar el Snackbar
+    var menuAbierto by remember { mutableStateOf(false) } //Menú de la barra superior
+
     Mi_ProyectoTheme {
-        Box(modifier = Modifier.fillMaxSize()) { //NUEVO: el Box ahora envuelve todo para que el fondo quede detrás
+        Box(modifier = Modifier.fillMaxSize()) {
 
             Image(//Fondo para la lista
                 painter = painterResource(id = R.drawable.fondosvsss),
@@ -105,17 +108,46 @@ private fun PantallaTareas(){
 
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
-                containerColor = Color.Transparent, //NUEVO: el Scaffold deja ver el fondo
+                containerColor = Color.Transparent,
+                snackbarHost = { SnackbarHost(snackbarHostState) },
                 topBar = {
                     TopAppBar(
-                        title = {Text("Lista de tareas")},
+                        title = {Text("Lista de tareas - Elena Martín")},
                         colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = Color.Transparent //NUEVO: la barra también es transparente
-                        )
+                            containerColor = Color.Transparent //la barra también es transparente para que se vea el fondo
+                        ),
+                        actions = { //Menú con los tres puntos
+                            IconButton(onClick = { menuAbierto = true }) {
+                                Text("⋮")
+                            }
+                            DropdownMenu(
+                                expanded = menuAbierto,
+                                onDismissRequest = { menuAbierto = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text("Borrar completadas") },
+                                    onClick = {
+                                        tareas.removeAll { it.hecha }
+                                        menuAbierto = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Borrar todas") },
+                                    onClick = {
+                                        tareas.clear()
+                                        menuAbierto = false
+                                    }
+                                )
+                            }
+                        }
                     )},
                 floatingActionButton = {
                     FloatingActionButton(
-                        onClick = {mostrarAnadir = true}
+                        onClick = {mostrarAnadir = true},
+                        //Colores del botón de añadir tarea
+                        containerColor = Color(0xFF5B7A3F),
+                        contentColor = Color(0xFFF5F0DC)
+
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_add),
@@ -137,7 +169,11 @@ private fun PantallaTareas(){
                                 val i = tareas.indexOf(tarea)
                                 tareas[i] = tarea.copy(hecha = marcada)
                             },
-                            onBorrar = {tareaABorrar = tarea},
+                            onBorrar = {
+                                tareaABorrar = tarea
+                                tareas.remove(tarea) //Borra la tarea de la lista
+                                scope.launch { snackbarHostState.showSnackbar("Tarea borrada") } //Muestra el Snackbar
+                            },
                         )
                     }
                     //Lista con texto (Todo va junto, no puedes seleccionar solo un texto)

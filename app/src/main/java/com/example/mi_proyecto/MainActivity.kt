@@ -80,7 +80,7 @@ fun Greeting() {
         )
     }
 
-    Row() {
+    Row {
 
     }
 }

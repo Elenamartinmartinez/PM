@@ -24,6 +24,17 @@
         </DropdownSelection>
         <DialogSelection />
       </SelectionState>
+      <SelectionState runConfigName="app.listatareas">
+        <option name="selectionMode" value="DROPDOWN" />
+        <DropdownSelection timestamp="2026-11-06T11:09:15.242927600Z">
+          <Target type="DEFAULT_BOOT">
+            <handle>
+              <DeviceId pluginId="LocalEmulator" identifier="path=D:\Users\Alumno Mañana\.android\avd\Pixel_6a.avd" />
+            </handle>
+          </Target>
+        </DropdownSelection>
+        <DialogSelection />
+      </SelectionState>
       <SelectionState runConfigName="app.formulario_2">
         <option name="selectionMode" value="DROPDOWN" />
         <DropdownSelection timestamp="2026-11-06T11:09:15.242927600Z">
@@ -35,7 +46,7 @@
         </DropdownSelection>
         <DialogSelection />
       </SelectionState>
-      <SelectionState runConfigName="app.demo_textview">
+      <SelectionState runConfigName="app.contenedores">
         <option name="selectionMode" value="DROPDOWN" />
         <DropdownSelection timestamp="2026-11-06T11:09:15.242927600Z">
           <Target type="DEFAULT_BOOT">
@@ -46,7 +57,7 @@
         </DropdownSelection>
         <DialogSelection />
       </SelectionState>
-      <SelectionState runConfigName="app.contenedores">
+      <SelectionState runConfigName="app.demo_textview">
         <option name="selectionMode" value="DROPDOWN" />
         <DropdownSelection timestamp="2026-11-06T11:09:15.242927600Z">
           <Target type="DEFAULT_BOOT">
@@ -79,7 +90,7 @@
         </DropdownSelection>
         <DialogSelection />
       </SelectionState>
-      <SelectionState runConfigName="app.listatareas">
+      <SelectionState runConfigName="TareasPreview">
         <option name="selectionMode" value="DROPDOWN" />
         <DropdownSelection timestamp="2026-11-06T11:09:15.242927600Z">
           <Target type="DEFAULT_BOOT">
