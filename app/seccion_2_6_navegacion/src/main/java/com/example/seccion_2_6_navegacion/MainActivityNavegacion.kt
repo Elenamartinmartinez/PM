@@ -1,0 +1,146 @@
+package com.example.seccion_2_6_navegacion
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.example.seccion_2_6_navegacion.ui.theme.Mi_ProyectoTheme
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+//import androidx.navigation3.ui.NavDisplay
+import kotlinx.serialization.Serializable
+
+class MainActivityNavegacion : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+        }
+    }
+} // Fin de MainActivityNavegacion
+
+data object Inicio : NavKey
+data class Mensaje(val texto : String) : NavKey
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PantallaInicio(onVerTexto : (String) -> Unit) {
+    var texto by rememberSaveable { mutableStateOf("") }
+
+    Scaffold(
+        topBar = {
+            TopAppBar( //Título de la pantalla
+                title = { Text("Navegación de Elena") },
+                colors = TopAppBarDefaults.topAppBarColors(                        containerColor = MaterialTheme.colorScheme.primary,
+                titleContentColor = Color.White,
+            )
+
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            OutlinedTextField(
+                value = texto,
+                onValueChange = { texto = it },
+                label = { Text("Escribe un mensaje") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Button(onClick = {onVerTexto(texto)}) { //Botón a la siguiente pantalla
+                Text("Ver mi texto")
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun PantallaInicioPreview() {
+    Mi_ProyectoTheme {
+        PantallaInicio(
+            onVerTexto = { }
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PantallaMensaje(
+    texto : String,
+    onVolver : () -> Unit,
+    onAcerca : () -> Unit
+) {
+    Scaffold(
+        topBar = { //Título de la pantalla
+            TopAppBar(title = { Text("Tu mensaje") })
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text("Has escrito: $texto") //Muestra el texto escrito en 'PantallaInicio'
+            Button(onClick = onAcerca) { //Botón a la siguiente pantalla
+                Text("Acerca de")
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun PantallaMensajePreview() {
+    Mi_ProyectoTheme {
+        PantallaMensaje(
+            texto = "hola",
+            onVolver = {},
+            onAcerca = {}
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PantallaAcerca() {
+    Scaffold(
+        topBar = { //Título de la pantalla
+            TopAppBar(title = { Text("Acerca de Elena") })
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+        }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun PantallaAcercaPreview() {
+    Mi_ProyectoTheme {
+        PantallaAcerca()
+    }
+}

@@ -1,3 +1,8 @@
+@file:Suppress("UnstableApiUsage")
+
+include(":app:seccion_2_6_navegacion")
+
+
 pluginManagement {
     repositories {
         google {

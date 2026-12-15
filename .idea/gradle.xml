@@ -16,9 +16,11 @@
             <option value="$PROJECT_DIR$/app/formularios" />
             <option value="$PROJECT_DIR$/app/listatareas" />
             <option value="$PROJECT_DIR$/app/proyectout2clase" />
+            <option value="$PROJECT_DIR$/app/seccion_2_6_navegacion" />
             <option value="$PROJECT_DIR$/app/ut2_tarea01" />
           </set>
         </option>
+        <option name="resolveExternalAnnotations" value="true" />
       </GradleProjectSettings>
     </option>
   </component>
