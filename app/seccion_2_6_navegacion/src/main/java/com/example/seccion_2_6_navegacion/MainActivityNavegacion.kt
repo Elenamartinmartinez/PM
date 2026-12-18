@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.seccion_2_6_navegacion.ui.theme.Mi_ProyectoTheme
@@ -25,12 +26,19 @@ class MainActivityNavegacion : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+            AppNavegacion()
         }
     }
 } // Fin de MainActivityNavegacion
 
 data object Inicio : NavKey
 data class Mensaje(val texto : String) : NavKey
+
+@Composable
+fun AppNavegacion(){
+    //val pilaPantallas = remember { rememberNavBackStack(Inicio) }
+
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,7 +96,18 @@ fun PantallaMensaje(
 ) {
     Scaffold(
         topBar = { //Título de la pantalla
-            TopAppBar(title = { Text("Tu mensaje") })
+            TopAppBar(
+                title = { Text("Tu mensaje")},
+                navigationIcon = {
+                    IconButton(onClick = onVolver) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_atras),
+                            contentDescription = "Atrás"
+
+                        )
+                    }
+                }
+            )
         }
     ) { innerPadding ->
         Column(
@@ -102,6 +121,9 @@ fun PantallaMensaje(
             Button(onClick = onAcerca) { //Botón a la siguiente pantalla
                 Text("Acerca de")
             }
+            Button(onClick = onVolver) { //Botón a la siguiente pantalla
+                Text("Atrás")
+            }
         }
     }
 }
@@ -111,7 +133,7 @@ fun PantallaMensaje(
 fun PantallaMensajePreview() {
     Mi_ProyectoTheme {
         PantallaMensaje(
-            texto = "hola",
+            texto = "Hola",
             onVolver = {},
             onAcerca = {}
         )
