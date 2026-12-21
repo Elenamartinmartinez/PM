@@ -18,7 +18,7 @@ import com.example.seccion_2_6_navegacion.ui.theme.Mi_ProyectoTheme
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
-//import androidx.navigation3.ui.NavDisplay
+import androidx.navigation3.ui.NavDisplay
 import kotlinx.serialization.Serializable
 
 class MainActivityNavegacion : ComponentActivity() {
@@ -31,14 +31,62 @@ class MainActivityNavegacion : ComponentActivity() {
     }
 } // Fin de MainActivityNavegacion
 
+@Serializable
 data object Inicio : NavKey
-data class Mensaje(val texto : String) : NavKey
+@Serializable
+data class Mensaje(val texto: String) : NavKey
+@Serializable
+data object Acerca : NavKey
 
+
+//Navegación entre pantallas
 @Composable
-fun AppNavegacion(){
-    //val pilaPantallas = remember { rememberNavBackStack(Inicio) }
+fun AppNavegacion() {
+    // Pila de pantallas: empieza solo con Inicio. Se ve la de arriba.
+    val pilaPantallas = rememberNavBackStack(Inicio)
 
+    // Volver: quitamos la pantalla de arriba (la primera no se quita nunca)
+    fun volver() {
+        if (pilaPantallas.size > 1) {
+            pilaPantallas.removeLastOrNull()
+        }
+    }
+
+    Mi_ProyectoTheme {
+        NavDisplay(
+            backStack = pilaPantallas,
+            onBack = { volver() },
+            entryProvider = entryProvider {
+                // Clave Inicio -> PantallaInicio
+                entry<Inicio> {
+                    PantallaInicio(
+                        onVerTexto = { texto ->
+                            pilaPantallas.add(Mensaje(texto))
+                        }
+                    )
+                }
+
+                // Clave Mensaje -> PantallaMensaje
+                entry<Mensaje> { elementoPila ->
+                    PantallaMensaje(
+                        texto = elementoPila.texto,
+                        onVolver = { volver() },
+                        onAcerca = { pilaPantallas.add(Acerca) }
+                    )
+                }
+
+                // Clave Acerca -> PantallaAcerca
+                entry<Acerca> {
+                    PantallaAcerca(
+                        onVolver = { volver() }
+                    )
+                }
+            }
+        )
+    }
 }
+
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,10 +97,10 @@ fun PantallaInicio(onVerTexto : (String) -> Unit) {
         topBar = {
             TopAppBar( //Título de la pantalla
                 title = { Text("Navegación de Elena") },
-                colors = TopAppBarDefaults.topAppBarColors(                        containerColor = MaterialTheme.colorScheme.primary,
-                titleContentColor = Color.White,
-            )
-
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = Color.White,
+                    )
             )
         }
     ) { innerPadding ->
@@ -142,10 +190,22 @@ fun PantallaMensajePreview() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PantallaAcerca() {
+fun PantallaAcerca(onVolver: () -> Unit) {
     Scaffold(
-        topBar = { //Título de la pantalla
-            TopAppBar(title = { Text("Acerca de Elena") })
+        topBar = {
+            TopAppBar(
+                title = { Text("Acerca de Elena") },
+                navigationIcon = {
+                    IconButton(onClick = onVolver) {
+                        Icon(
+                            painter = painterResource(
+                                R.drawable.ic_atras
+                            ),
+                            contentDescription = "Atrás"
+                        )
+                    }
+                }
+            )
         }
     ) { innerPadding ->
         Column(
@@ -155,6 +215,9 @@ fun PantallaAcerca() {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            Button(onClick = onVolver) {
+                Text("Atrás")
+            }
         }
     }
 }
@@ -163,6 +226,6 @@ fun PantallaAcerca() {
 @Composable
 fun PantallaAcercaPreview() {
     Mi_ProyectoTheme {
-        PantallaAcerca()
+        PantallaAcerca(onVolver = {})
     }
 }
